@@ -2,7 +2,7 @@
 # Package the compiled VLC staging tree as a .deb that replaces Ubuntu's vlc* packages.
 set -euo pipefail
 S="${VLC_BUILD_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
-VER=3.0.24-3
+VER="${VLC_VER:-3.0.24-4}"
 B=$S/deb
 rm -rf "$B"
 mkdir -p "$B/DEBIAN"
@@ -54,8 +54,8 @@ Recommends: intel-media-va-driver-non-free, vainfo
 Conflicts: $OLDPKGS
 Replaces: $OLDPKGS
 Description: VLC media player 3.0.24 (locally compiled, VA-API hw accel enabled)
- Replaces the Ubuntu 3.0.20 vlc package set. Built from the official
- VideoLAN 3.0.24 tarball with --enable-libva --enable-vdpau.
+ Replaces the Ubuntu vlc package set. Built from the official
+ VideoLAN 3.0.24 tarball with --enable-libva --enable-vdpau --enable-libplacebo.
  Installed under /usr/local.
 EOF
 

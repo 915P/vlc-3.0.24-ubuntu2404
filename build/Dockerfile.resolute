@@ -1,0 +1,37 @@
+# VLC 3.0.24 build environment — Ubuntu 26.04 (resolute)
+FROM docker.1ms.run/library/ubuntu:26.04
+
+COPY kobuk-team-intel-graphics-noble.gpg /etc/apt/keyrings/kobuk-team-intel-graphics-noble.gpg
+
+RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list && \
+    { \
+      echo 'deb http://ftp.sjtu.edu.cn/ubuntu resolute main restricted universe multiverse'; \
+      echo 'deb http://ftp.sjtu.edu.cn/ubuntu resolute-updates main restricted universe multiverse'; \
+      echo 'deb http://ftp.sjtu.edu.cn/ubuntu resolute-backports main restricted universe multiverse'; \
+      echo 'deb http://ftp.sjtu.edu.cn/ubuntu resolute-security main restricted universe multiverse'; \
+      echo 'deb-src http://ftp.sjtu.edu.cn/ubuntu resolute main restricted universe multiverse'; \
+      echo 'deb-src http://ftp.sjtu.edu.cn/ubuntu resolute-updates main restricted universe multiverse'; \
+      echo 'deb-src http://ftp.sjtu.edu.cn/ubuntu resolute-security main restricted universe multiverse'; \
+    } > /etc/apt/sources.list
+
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ca-certificates curl && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN echo 'deb [signed-by=/etc/apt/keyrings/kobuk-team-intel-graphics-noble.gpg] https://ppa.launchpadcontent.net/kobuk-team/intel-graphics/ubuntu resolute main' > /etc/apt/sources.list.d/kobuk-team-intel-graphics.list
+
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      build-essential pkg-config gettext autopoint \
+      bison flex yasm nasm ccache file \
+      libva-dev libvdpau-dev libdrm-dev \
+      vainfo intel-media-va-driver-non-free \
+      ffmpeg meson ninja-build \
+    && apt-get build-dep -y vlc \
+    && rm -rf /var/lib/apt/lists/* \
+    && echo "--- va driver versions ---" \
+    && dpkg-query -W -f='${Package} ${Version}\n' libva-dev intel-media-va-driver-non-free 2>/dev/null
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LC_ALL=C.UTF-8
